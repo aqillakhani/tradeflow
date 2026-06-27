@@ -1,0 +1,28 @@
+{
+  "name": "tradeflow-demo-video",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "preview": "npx remotion studio src/index.ts",
+    "render:promo": "npx remotion render src/index.ts PromoVideo --output out/promo-90s.mp4",
+    "render:demo": "npx remotion render src/index.ts FullDemo --output out/full-demo.mp4",
+    "render:all": "npm run render:promo && npm run render:demo",
+    "capture": "npx tsx scripts/capture-screenshots.ts",
+    "audio": "npx tsx scripts/generate-audio.ts",
+    "build": "npm run capture && npm run audio && npm run render:all"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.434",
+    "@remotion/transitions": "^4.0.434",
+    "@types/react": "^19.2.14",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "remotion": "^4.0.434",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.2",
+    "tsx": "^4.19.4",
+    "dotenv": "^16.5.0"
+  }
+}

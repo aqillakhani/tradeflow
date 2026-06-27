@@ -1,0 +1,871 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum UserRole {
+  OWNER
+  OFFICE_MANAGER
+  DISPATCHER
+  TECHNICIAN
+}
+
+enum CustomerSource {
+  GOOGLE
+  YELP
+  ANGI
+  REFERRAL
+  WEBSITE
+  PHONE
+  WALK_IN
+  REPEAT
+  OTHER
+}
+
+enum EquipmentType {
+  FURNACE
+  AC_UNIT
+  HEAT_PUMP
+  WATER_HEATER
+  BOILER
+  THERMOSTAT
+  DUCTWORK
+  AIR_HANDLER
+  MINI_SPLIT
+  OTHER
+}
+
+enum TradeType {
+  HVAC
+  PLUMBING
+  ELECTRICAL
+  GENERAL
+}
+
+enum OnboardingStatus {
+  PENDING
+  COMPLETED
+}
+
+enum PriceBookCategory {
+  SERVICE
+  LABOR
+  MATERIAL
+  BUNDLE
+}
+
+enum PriceBookTradeCategory {
+  HVAC
+  PLUMBING
+  ELECTRICAL
+  GENERAL
+}
+
+enum JobType {
+  SERVICE_CALL
+  INSTALLATION
+  MAINTENANCE
+  INSPECTION
+  EMERGENCY
+}
+
+enum JobStatus {
+  UNSCHEDULED
+  SCHEDULED
+  DISPATCHED
+  EN_ROUTE
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+  INVOICED
+}
+
+enum JobPriority {
+  NORMAL
+  URGENT
+  EMERGENCY
+}
+
+enum TimeWindow {
+  MORNING
+  AFTERNOON
+  SPECIFIC
+}
+
+enum JobPhotoType {
+  BEFORE
+  AFTER
+  DIAGNOSTIC
+  RECEIPT
+}
+
+enum TimeEntryType {
+  TRAVEL
+  ON_SITE
+  BREAK
+}
+
+enum EstimateStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum EstimateTier {
+  SINGLE
+  GOOD
+  BETTER
+  BEST
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  VIEWED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum PaymentMethod {
+  CARD
+  ACH
+  CASH
+  CHECK
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum StripeConnectStatus {
+  NOT_STARTED
+  PENDING
+  ACTIVE
+  RESTRICTED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  ESTIMATE_SENT
+  FOLLOW_UP
+  WON
+  LOST
+}
+
+enum AgreementStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum AgreementRenewalType {
+  AUTO
+  MANUAL
+}
+
+enum BillingFrequency {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum MaintenanceVisitStatus {
+  SCHEDULED
+  COMPLETED
+  MISSED
+}
+
+enum CommunicationType {
+  SMS
+  EMAIL
+  PHONE_CALL
+  NOTE
+}
+
+enum CommunicationDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CommunicationStatus {
+  SENT
+  DELIVERED
+  FAILED
+  READ
+}
+
+enum WorkflowTrigger {
+  JOB_COMPLETED
+  ESTIMATE_SENT
+  INVOICE_OVERDUE
+  MAINTENANCE_DUE
+  REVIEW_REQUEST
+}
+
+enum WorkflowLogStatus {
+  PENDING
+  WOULD_FIRE
+  EXECUTED
+  FAILED
+}
+
+// ─── Tenant ──────────────────────────────────────────────
+
+model Tenant {
+  id               String              @id @default(cuid())
+  clerkOrgId       String              @unique
+  name             String
+  slug             String              @unique
+  address          String?
+  phone            String?
+  email            String?
+  logo             String?
+  timezone         String              @default("America/New_York")
+  subscriptionTier String              @default("pro")
+  tradeType              TradeType?
+  onboardingStatus       OnboardingStatus    @default(PENDING)
+  stripeConnectAccountId String?
+  stripeConnectStatus    StripeConnectStatus @default(NOT_STARTED)
+
+  users            User[]
+  customers        Customer[]
+  equipment        CustomerEquipment[]
+  priceBookItems   PriceBookItem[]
+  jobs             Job[]
+  estimates        Estimate[]
+  invoices         Invoice[]
+  leads            Lead[]
+  agreements       MaintenanceAgreement[]
+  communications   Communication[]
+  messageTemplates MessageTemplate[]
+  workflows        Workflow[]
+  workflowLogs     WorkflowLog[]
+
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([clerkOrgId])
+}
+
+// ─── User ────────────────────────────────────────────────
+
+model User {
+  id               String         @id @default(cuid())
+  tenantId         String
+  clerkUserId      String
+  name             String
+  email            String
+  phone            String?
+  role             UserRole       @default(TECHNICIAN)
+  avatar           String?
+  isActive         Boolean        @default(true)
+  hourlyRate       Float?
+  color            String?
+
+  tenant           Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customersCreated Customer[]     @relation("CustomerCreatedBy")
+  jobsCreated      Job[]          @relation("JobCreatedBy")
+  photosTaken      JobPhoto[]     @relation("PhotoTakenBy")
+  jobNotes         JobNote[]      @relation("JobNoteBy")
+  timeEntries      JobTimeEntry[] @relation("TimeEntryBy")
+  estimatesCreated Estimate[]     @relation("EstimateCreatedBy")
+  invoicesCreated    Invoice[]      @relation("InvoiceCreatedBy")
+  leadsAssigned      Lead[]         @relation("LeadAssignedTo")
+  leadNotes          LeadNote[]     @relation("LeadNoteBy")
+  communicationsSent Communication[] @relation("CommunicationSentBy")
+  location           TechnicianLocation?
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([tenantId, clerkUserId])
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@index([clerkUserId])
+}
+
+// ─── Customer ────────────────────────────────────────────
+
+model Customer {
+  id            String              @id @default(cuid())
+  tenantId      String
+  firstName     String
+  lastName      String
+  email         String?
+  phone         String?
+  street        String?
+  city          String?
+  state         String?
+  zip           String?
+  lat           Float?
+  lng           Float?
+  notes         String?
+  tags          String[]            @default([])
+  source        CustomerSource      @default(OTHER)
+  lifetimeValue Float               @default(0)
+  createdById   String
+
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy     User                @relation("CustomerCreatedBy", fields: [createdById], references: [id])
+  equipment     CustomerEquipment[]
+  jobs          Job[]
+  estimates      Estimate[]
+  invoices       Invoice[]
+  leads          Lead[]
+  agreements     MaintenanceAgreement[]
+  communications Communication[]
+  quickbooksCustomerId String?
+
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, email])
+  @@index([tenantId, phone])
+  @@index([createdById])
+}
+
+// ─── Customer Equipment ──────────────────────────────────
+
+model CustomerEquipment {
+  id                 String        @id @default(cuid())
+  tenantId           String
+  customerId         String
+  equipmentType      EquipmentType
+  brand              String?
+  model              String?
+  serialNumber       String?
+  installDate        DateTime?
+  warrantyExpiration DateTime?
+  lastServiceDate    DateTime?
+  notes              String?
+  photos             String[]      @default([])
+
+  tenant             Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer           Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  jobs               Job[]
+
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([tenantId])
+  @@index([customerId])
+}
+
+// ─── PriceBook ───────────────────────────────────────────
+
+model PriceBookItem {
+  id              String                 @id @default(cuid())
+  tenantId        String
+  name            String
+  description     String?
+  category        PriceBookCategory
+  tradeCategory   PriceBookTradeCategory @default(GENERAL)
+  unitPrice       Float
+  unitCost        Float                  @default(0)
+  durationMinutes Int?
+  taxRate         Float                  @default(0)
+  sku             String?
+  isActive        Boolean                @default(true)
+
+  tenant          Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bundleChildren  PriceBookBundleItem[]  @relation("BundleParent")
+  includedIn      PriceBookBundleItem[]  @relation("BundleChild")
+  jobLineItems       JobLineItem[]
+  estimateLineItems  EstimateLineItem[]
+  invoiceLineItems   InvoiceLineItem[]
+
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, category])
+  @@index([tenantId, isActive])
+}
+
+model PriceBookBundleItem {
+  id       String        @id @default(cuid())
+  bundleId String
+  itemId   String
+  quantity Int           @default(1)
+
+  bundle   PriceBookItem @relation("BundleParent", fields: [bundleId], references: [id], onDelete: Cascade)
+  item     PriceBookItem @relation("BundleChild", fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([bundleId, itemId])
+  @@index([bundleId])
+}
+
+// ─── Jobs ────────────────────────────────────────────────
+
+model Job {
+  id                   String             @id @default(cuid())
+  tenantId             String
+  jobNumber            Int
+  customerId           String
+  jobType              JobType
+  status               JobStatus          @default(UNSCHEDULED)
+  priority             JobPriority        @default(NORMAL)
+  description          String?
+  notesInternal        String?
+  notesCustomerVisible String?
+  scheduledDate        DateTime?
+  scheduledTimeWindow  TimeWindow?
+  scheduledStartTime   DateTime?
+  scheduledEndTime     DateTime?
+  estimatedDurationMin Int                @default(60)
+  actualStartTime      DateTime?
+  actualEndTime        DateTime?
+  address              String?
+  addressCity          String?
+  addressState         String?
+  addressZip           String?
+  equipmentId          String?
+  createdById          String
+  assignedTechIds      String[]           @default([])
+
+  tenant               Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer             Customer           @relation(fields: [customerId], references: [id])
+  equipment            CustomerEquipment? @relation(fields: [equipmentId], references: [id])
+  createdBy            User               @relation("JobCreatedBy", fields: [createdById], references: [id])
+  lineItems            JobLineItem[]
+  photos               JobPhoto[]
+  notes                JobNote[]
+  timeEntries          JobTimeEntry[]
+  estimates            Estimate[]
+  invoices             Invoice[]
+  communications       Communication[]
+
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@unique([tenantId, jobNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, scheduledDate])
+  @@index([tenantId, customerId])
+  @@index([customerId])
+}
+
+model JobLineItem {
+  id              String         @id @default(cuid())
+  jobId           String
+  priceBookItemId String?
+  description     String
+  quantity        Float          @default(1)
+  unitPrice       Float
+  unitCost        Float          @default(0)
+  taxRate         Float          @default(0)
+
+  job             Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  priceBookItem   PriceBookItem? @relation(fields: [priceBookItemId], references: [id])
+
+  createdAt       DateTime       @default(now())
+
+  @@index([jobId])
+}
+
+model JobPhoto {
+  id        String       @id @default(cuid())
+  jobId     String
+  url       String
+  caption   String?
+  photoType JobPhotoType @default(DIAGNOSTIC)
+  takenById String
+
+  job       Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  takenBy   User         @relation("PhotoTakenBy", fields: [takenById], references: [id])
+
+  createdAt DateTime     @default(now())
+
+  @@index([jobId])
+}
+
+model JobNote {
+  id         String  @id @default(cuid())
+  jobId      String
+  userId     String
+  content    String
+  isInternal Boolean @default(true)
+
+  job        Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user       User    @relation("JobNoteBy", fields: [userId], references: [id])
+
+  createdAt  DateTime @default(now())
+
+  @@index([jobId])
+}
+
+model JobTimeEntry {
+  id          String        @id @default(cuid())
+  jobId       String
+  userId      String
+  clockIn     DateTime
+  clockOut    DateTime?
+  durationMin Int?
+  entryType   TimeEntryType @default(ON_SITE)
+
+  job         Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user        User          @relation("TimeEntryBy", fields: [userId], references: [id])
+
+  createdAt   DateTime      @default(now())
+
+  @@index([jobId])
+  @@index([userId])
+}
+
+// ─── Estimates ───────────────────────────────────────────
+
+model Estimate {
+  id                String          @id @default(cuid())
+  tenantId          String
+  estimateNumber    Int
+  token             String          @unique
+  customerId        String
+  jobId             String?
+  createdById       String
+  status            EstimateStatus  @default(DRAFT)
+  isGoodBetterBest  Boolean         @default(false)
+  discountType      DiscountType?
+  discountAmount    Float           @default(0)
+  subtotal          Float           @default(0)
+  tax               Float           @default(0)
+  total             Float           @default(0)
+  validUntil        DateTime?
+  signatureUrl      String?
+  signedAt          DateTime?
+  sentAt            DateTime?
+  viewedAt          DateTime?
+  notes             String?
+  selectedOptionId  String?
+
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer          Customer        @relation(fields: [customerId], references: [id])
+  job               Job?            @relation(fields: [jobId], references: [id])
+  createdBy         User            @relation("EstimateCreatedBy", fields: [createdById], references: [id])
+  options           EstimateOption[]
+  invoice           Invoice?
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([tenantId, estimateNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([token])
+  @@index([customerId])
+}
+
+model EstimateOption {
+  id          String             @id @default(cuid())
+  estimateId  String
+  tier        EstimateTier       @default(SINGLE)
+  name        String
+  description String?
+  subtotal    Float              @default(0)
+  tax         Float              @default(0)
+  total       Float              @default(0)
+
+  estimate    Estimate           @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+  lineItems   EstimateLineItem[]
+
+  createdAt   DateTime           @default(now())
+
+  @@index([estimateId])
+}
+
+model EstimateLineItem {
+  id              String          @id @default(cuid())
+  optionId        String
+  priceBookItemId String?
+  description     String
+  quantity        Float           @default(1)
+  unitPrice       Float
+  unitCost        Float           @default(0)
+  taxRate         Float           @default(0)
+
+  option          EstimateOption  @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  priceBookItem   PriceBookItem?  @relation(fields: [priceBookItemId], references: [id])
+
+  createdAt       DateTime        @default(now())
+
+  @@index([optionId])
+}
+
+// ─── Invoices ────────────────────────────────────────────
+
+model Invoice {
+  id              String         @id @default(cuid())
+  tenantId        String
+  invoiceNumber   Int
+  token           String         @unique
+  customerId      String
+  jobId           String?
+  estimateId      String?        @unique
+  createdById     String
+  status          InvoiceStatus  @default(DRAFT)
+  subtotal        Float          @default(0)
+  tax             Float          @default(0)
+  discountType    DiscountType?
+  discountAmount  Float          @default(0)
+  total           Float          @default(0)
+  amountPaid      Float          @default(0)
+  amountDue       Float          @default(0)
+  dueDate         DateTime?
+  sentAt          DateTime?
+  viewedAt        DateTime?
+  paidAt          DateTime?
+  notes           String?
+
+  tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer        Customer       @relation(fields: [customerId], references: [id])
+  job             Job?           @relation(fields: [jobId], references: [id])
+  estimate        Estimate?      @relation(fields: [estimateId], references: [id])
+  createdBy       User           @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
+  lineItems       InvoiceLineItem[]
+  payments        Payment[]
+  quickbooksInvoiceId String?
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([token])
+  @@index([customerId])
+}
+
+model InvoiceLineItem {
+  id              String         @id @default(cuid())
+  invoiceId       String
+  priceBookItemId String?
+  description     String
+  quantity        Float          @default(1)
+  unitPrice       Float
+  unitCost        Float          @default(0)
+  taxRate         Float          @default(0)
+
+  invoice         Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  priceBookItem   PriceBookItem? @relation(fields: [priceBookItemId], references: [id])
+
+  createdAt       DateTime       @default(now())
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  invoiceId       String
+  amount          Float
+  paymentMethod   PaymentMethod
+  stripePaymentId String?
+  processedAt     DateTime      @default(now())
+  refundedAmount  Float         @default(0)
+  notes           String?
+
+  invoice         Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime      @default(now())
+
+  @@index([invoiceId])
+}
+
+// ─── Leads ───────────────────────────────────────────────
+
+model Lead {
+  id             String         @id @default(cuid())
+  tenantId       String
+  customerId     String?
+  firstName      String
+  lastName       String
+  email          String?
+  phone          String?
+  source         CustomerSource @default(OTHER)
+  status         LeadStatus     @default(NEW)
+  assignedToId   String?
+  estimatedValue Float          @default(0)
+  followUpDate   DateTime?
+  lostReason     String?
+
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer       Customer?      @relation(fields: [customerId], references: [id])
+  assignedTo     User?          @relation("LeadAssignedTo", fields: [assignedToId], references: [id])
+  notes          LeadNote[]
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([assignedToId])
+}
+
+model LeadNote {
+  id      String   @id @default(cuid())
+  leadId  String
+  userId  String
+  content String
+
+  lead    Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user    User     @relation("LeadNoteBy", fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
+
+// ─── Maintenance Agreements ──────────────────────────────
+
+model MaintenanceAgreement {
+  id                  String               @id @default(cuid())
+  tenantId            String
+  customerId          String
+  name                String
+  status              AgreementStatus      @default(ACTIVE)
+  startDate           DateTime
+  endDate             DateTime
+  renewalType         AgreementRenewalType @default(MANUAL)
+  price               Float
+  billingFrequency    BillingFrequency     @default(ANNUAL)
+  coveredEquipmentIds String[]             @default([])
+  visitsIncluded      Int                  @default(1)
+  visitsUsed          Int                  @default(0)
+  benefits            String?
+  stripeSubscriptionId String?
+  notes               String?
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer            Customer             @relation(fields: [customerId], references: [id])
+  visits              MaintenanceVisit[]
+
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([customerId])
+}
+
+model MaintenanceVisit {
+  id            String                 @id @default(cuid())
+  agreementId   String
+  jobId         String?
+  scheduledDate DateTime
+  completedDate DateTime?
+  status        MaintenanceVisitStatus @default(SCHEDULED)
+
+  agreement     MaintenanceAgreement   @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime               @default(now())
+
+  @@index([agreementId])
+}
+
+// ─── Communications ──────────────────────────────────────
+
+model Communication {
+  id         String                 @id @default(cuid())
+  tenantId   String
+  customerId String
+  jobId      String?
+  type       CommunicationType
+  direction  CommunicationDirection @default(OUTBOUND)
+  content    String
+  subject    String?
+  sentById   String
+  sentAt     DateTime               @default(now())
+  status     CommunicationStatus    @default(SENT)
+
+  tenant     Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer               @relation(fields: [customerId], references: [id])
+  job        Job?                   @relation(fields: [jobId], references: [id])
+  sentBy     User                   @relation("CommunicationSentBy", fields: [sentById], references: [id])
+
+  createdAt  DateTime               @default(now())
+
+  @@index([tenantId])
+  @@index([customerId])
+  @@index([tenantId, type])
+}
+
+model MessageTemplate {
+  id       String            @id @default(cuid())
+  tenantId String
+  name     String
+  type     CommunicationType
+  subject  String?
+  body     String
+  isActive Boolean           @default(true)
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([tenantId])
+}
+
+// ─── Workflows ───────────────────────────────────────────
+
+model Workflow {
+  id       String          @id @default(cuid())
+  tenantId String
+  name     String
+  trigger  WorkflowTrigger
+  steps    Json
+  isActive Boolean         @default(true)
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  logs     WorkflowLog[]
+
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([tenantId])
+}
+
+model WorkflowLog {
+  id              String           @id @default(cuid())
+  workflowId      String
+  tenantId        String
+  triggerEntityId String?
+  status          WorkflowLogStatus @default(PENDING)
+  firedAt         DateTime?
+  notes           String?
+
+  workflow        Workflow         @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime         @default(now())
+
+  @@index([workflowId])
+  @@index([tenantId])
+}
+
+// ─── Technician Location (GPS) ───────────────────────────
+
+model TechnicianLocation {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  lat       Float
+  lng       Float
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
