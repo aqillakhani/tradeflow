@@ -28,7 +28,8 @@ test.describe("Navigation & Layout", () => {
     }
   });
 
-  test("every sidebar link navigates to the correct URL", { timeout: 60000 }, async ({ page }) => {
+  test("every sidebar link navigates to the correct URL", async ({ page }) => {
+    test.setTimeout(60000);
     await goTo(page, "/dashboard");
 
     const navigationMap: Record<string, string> = {

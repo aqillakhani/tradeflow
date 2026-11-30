@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition, calculateMetadata } from "remotion";
+import { Composition } from "remotion";
 import { PromoVideo } from "./PromoVideo";
 import { FullDemo } from "./FullDemo";
 
