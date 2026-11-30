@@ -115,7 +115,7 @@ function sleep(ms: number): Promise<void> {
 async function main(): Promise<void> {
   const forceRegenerate = process.argv.includes("--force");
 
-  console.log("Fish Audio TTS — Generating voiceovers\n");
+  console.log("Fish Audio TTS: Generating voiceovers\n");
 
   for (let i = 0; i < audioFiles.length; i++) {
     const { filename, text } = audioFiles[i];
@@ -123,7 +123,7 @@ async function main(): Promise<void> {
 
     if (fs.existsSync(outputPath) && !forceRegenerate) {
       const sizeMB = (fs.statSync(outputPath).size / 1024 / 1024).toFixed(1);
-      console.log(`  Skip: ${filename} (exists, ${sizeMB} MB) — use --force to regenerate`);
+      console.log(`  Skip: ${filename} (exists, ${sizeMB} MB; use --force to regenerate)`);
       continue;
     }
 

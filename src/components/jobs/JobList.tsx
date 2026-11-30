@@ -111,7 +111,7 @@ export function JobList({
                 <TableCell className="hidden md:table-cell">
                   {job.scheduledDate
                     ? format(new Date(job.scheduledDate), "MMM dd, yyyy")
-                    : "—"}
+                    : "–"}
                 </TableCell>
                 <TableCell>
                   <Link href={`/jobs/${job.id}`}>

@@ -68,7 +68,7 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createRouter = t.router;
 export const createCallerFactory = t.createCallerFactory;
 
-/** Public procedure — no auth required */
+/** Public procedure, no auth required */
 export const publicProcedure = t.procedure;
 
 /** Requires authenticated user with an active tenant */

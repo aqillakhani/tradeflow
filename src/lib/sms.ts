@@ -1,5 +1,5 @@
 /**
- * SMS service layer — currently mocked.
+ * SMS service layer (currently mocked).
  * Replace with Twilio SDK when ready: npm install twilio
  */
 

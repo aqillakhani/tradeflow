@@ -1,5 +1,5 @@
 /**
- * Email service layer — currently mocked.
+ * Email service layer (currently mocked).
  * Replace with Resend SDK when ready: npm install resend
  */
 

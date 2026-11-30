@@ -22,9 +22,9 @@ dotenv.config({ path: ".env.local" });
 const BASE_URL = "http://localhost:3000";
 const CLERK_USER_ID = process.env.E2E_CLERK_USER_ID ?? "";
 const RECORDING_DIR = path.join(process.cwd(), "recordings");
-const PAUSE_SHORT = 1500;  // 1.5s — quick glance
-const PAUSE_MEDIUM = 3000; // 3s — read the screen
-const PAUSE_LONG = 5000;   // 5s — hero shot
+const PAUSE_SHORT = 1500;  // 1.5s, quick glance
+const PAUSE_MEDIUM = 3000; // 3s, read the screen
+const PAUSE_LONG = 5000;   // 5s, hero shot
 
 // ─── Auth ────────────────────────────────────────────────
 
@@ -93,14 +93,14 @@ async function hoverElement(page: Page, selector: string) {
 // ─── Recording Scenes ────────────────────────────────────
 
 async function sceneDashboard(page: Page) {
-  await navigateTo(page, "/dashboard", "Dashboard — Stat cards & quick actions");
-  await page.waitForTimeout(PAUSE_LONG); // Hero shot — let stats load
+  await navigateTo(page, "/dashboard", "Dashboard: Stat cards & quick actions");
+  await page.waitForTimeout(PAUSE_LONG); // Hero shot: let stats load
   await hoverElement(page, "text=Dispatch Board");
   await page.waitForTimeout(PAUSE_SHORT);
 }
 
 async function sceneDispatchBoard(page: Page) {
-  await navigateTo(page, "/dispatch", "Dispatch Board — Timeline with today's jobs");
+  await navigateTo(page, "/dispatch", "Dispatch Board: Timeline with today's jobs");
   await page.waitForTimeout(PAUSE_LONG); // Let the board render fully
 
   // Show the populated board with 4 tech rows and color-coded jobs
@@ -155,7 +155,7 @@ async function sceneDispatchBoard(page: Page) {
 }
 
 async function sceneJobs(page: Page) {
-  await navigateTo(page, "/jobs", "Jobs — List view with status badges");
+  await navigateTo(page, "/jobs", "Jobs: List view with status badges");
   await page.waitForTimeout(PAUSE_MEDIUM);
 
   // Click first job to show detail
@@ -172,7 +172,7 @@ async function sceneJobs(page: Page) {
 }
 
 async function sceneCustomers(page: Page) {
-  await navigateTo(page, "/customers", "Customers — CRM list");
+  await navigateTo(page, "/customers", "Customers: CRM list");
   await page.waitForTimeout(PAUSE_MEDIUM);
 
   // Click first customer to show detail
@@ -189,7 +189,7 @@ async function sceneCustomers(page: Page) {
 }
 
 async function sceneEstimates(page: Page) {
-  await navigateTo(page, "/estimates", "Estimates — List with statuses");
+  await navigateTo(page, "/estimates", "Estimates: List with statuses");
   await page.waitForTimeout(PAUSE_MEDIUM);
 
   // Click the first estimate (Good-Better-Best)
@@ -207,7 +207,7 @@ async function sceneEstimates(page: Page) {
 
 async function scenePublicEstimate(page: Page, context: BrowserContext) {
   // Open a public estimate page in mobile viewport to simulate phone
-  console.log("\n📍 Public Estimate Page — Customer view (mobile)");
+  console.log("\n📍 Public Estimate Page: Customer view (mobile)");
   try {
     // Find an estimate token from the page
     const estimatePage = await context.newPage();
@@ -236,7 +236,7 @@ async function scenePublicEstimate(page: Page, context: BrowserContext) {
 }
 
 async function sceneInvoices(page: Page) {
-  await navigateTo(page, "/invoices", "Invoices — List with aging badges");
+  await navigateTo(page, "/invoices", "Invoices: List with aging badges");
   await page.waitForTimeout(PAUSE_MEDIUM);
 
   // Click first invoice
@@ -252,7 +252,7 @@ async function sceneInvoices(page: Page) {
 }
 
 async function sceneLeadsKanban(page: Page) {
-  await navigateTo(page, "/leads", "Leads — Kanban pipeline");
+  await navigateTo(page, "/leads", "Leads: Kanban pipeline");
   await page.waitForTimeout(PAUSE_LONG); // Hero shot of kanban
 
   // Try to drag a lead card from NEW to CONTACTED
@@ -293,7 +293,7 @@ async function sceneLeadsKanban(page: Page) {
 }
 
 async function sceneAgreements(page: Page) {
-  await navigateTo(page, "/agreements", "Agreements — Maintenance plans");
+  await navigateTo(page, "/agreements", "Agreements: Maintenance plans");
   await page.waitForTimeout(PAUSE_MEDIUM);
 
   // Click first agreement
@@ -309,21 +309,21 @@ async function sceneAgreements(page: Page) {
 }
 
 async function sceneCommunications(page: Page) {
-  await navigateTo(page, "/communications", "Communications — Messages & calls");
+  await navigateTo(page, "/communications", "Communications: Messages & calls");
   await page.waitForTimeout(PAUSE_MEDIUM);
   await smoothScroll(page, 200);
   await page.waitForTimeout(PAUSE_SHORT);
 }
 
 async function scenePricebook(page: Page) {
-  await navigateTo(page, "/pricebook", "PriceBook — Service catalog");
+  await navigateTo(page, "/pricebook", "PriceBook: Service catalog");
   await page.waitForTimeout(PAUSE_MEDIUM);
   await smoothScroll(page, 200);
   await page.waitForTimeout(PAUSE_SHORT);
 }
 
 async function sceneReports(page: Page) {
-  await navigateTo(page, "/reports", "Reports — Revenue charts & analytics");
+  await navigateTo(page, "/reports", "Reports: Revenue charts & analytics");
   await page.waitForTimeout(PAUSE_LONG); // Let charts animate in
 
   // Scroll through each chart section
@@ -338,12 +338,12 @@ async function sceneReports(page: Page) {
 }
 
 async function sceneTeam(page: Page) {
-  await navigateTo(page, "/users", "Team — User management");
+  await navigateTo(page, "/users", "Team: User management");
   await page.waitForTimeout(PAUSE_MEDIUM);
 }
 
 async function sceneSettings(page: Page) {
-  await navigateTo(page, "/settings", "Settings — Company configuration");
+  await navigateTo(page, "/settings", "Settings: Company configuration");
   await page.waitForTimeout(PAUSE_MEDIUM);
   await smoothScroll(page, 300);
   await page.waitForTimeout(PAUSE_SHORT);
@@ -425,7 +425,7 @@ async function main() {
     // Navigate to dashboard first
     await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "networkidle", timeout: 15000 });
     await page.waitForTimeout(2000);
-    console.log("\n🎬 Recording started — navigating all features...\n");
+    console.log("\n🎬 Recording started, navigating all features...\n");
 
     // ─── Record each scene ───────────────────────────
     await sceneDashboard(page);
@@ -443,8 +443,8 @@ async function main() {
     await sceneSettings(page);
     await sceneMobileView(page);
 
-    // Final hero shot — back to dashboard
-    await navigateTo(page, "/dashboard", "Final — Dashboard hero shot");
+    // Final hero shot: back to dashboard
+    await navigateTo(page, "/dashboard", "Final: Dashboard hero shot");
     await page.waitForTimeout(PAUSE_LONG);
 
     console.log("\n═══════════════════════════════════════════════");

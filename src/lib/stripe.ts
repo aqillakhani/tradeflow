@@ -1,5 +1,5 @@
 /**
- * Stripe Connect service layer — currently mocked.
+ * Stripe Connect service layer (currently mocked).
  * Replace stub implementations with real Stripe SDK calls when ready.
  * Install: npm install stripe
  */
@@ -8,7 +8,7 @@ const IS_LIVE = !!process.env.STRIPE_SECRET_KEY;
 
 function mockWarn(method: string) {
   if (process.env.NODE_ENV === "development") {
-    console.warn(`[Stripe Mock] ${method} — using mock. Set STRIPE_SECRET_KEY to enable live payments.`);
+    console.warn(`[Stripe Mock] ${method}: using mock. Set STRIPE_SECRET_KEY to enable live payments.`);
   }
 }
 

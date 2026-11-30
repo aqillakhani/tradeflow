@@ -34,7 +34,7 @@ export const dispatchRouter = createRouter({
           },
           orderBy: { scheduledStartTime: "asc" },
         }),
-        // Unassigned jobs (no date filter — show all unassigned)
+        // Unassigned jobs (no date filter: show all unassigned)
         ctx.db.job.findMany({
           where: {
             tenantId: ctx.tenantId,

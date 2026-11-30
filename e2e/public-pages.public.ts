@@ -1,5 +1,5 @@
 /**
- * Public pages tests — no auth required.
+ * Public pages tests. No auth required.
  * Tests the estimate and payment public pages.
  */
 import { test, expect } from "@playwright/test";

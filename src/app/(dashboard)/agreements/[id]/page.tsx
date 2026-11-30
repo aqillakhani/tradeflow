@@ -281,7 +281,7 @@ export default function AgreementDetailPage() {
                               </Link>
                             ) : (
                               <span className="text-gray-400 text-sm">
-                                —
+                                –
                               </span>
                             )}
                           </TableCell>

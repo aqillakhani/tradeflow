@@ -101,7 +101,7 @@ export function EstimateList({
                   <TableCell className="hidden lg:table-cell">
                     {estimate.validUntil
                       ? format(new Date(estimate.validUntil), "MMM dd, yyyy")
-                      : "—"}
+                      : "–"}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     {format(new Date(estimate.createdAt), "MMM dd, yyyy")}

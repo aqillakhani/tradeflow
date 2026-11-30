@@ -204,7 +204,7 @@ export function CustomerFormModal({
                 Possible duplicate found
               </p>
               <p className="text-yellow-700">
-                {dupCheck.match.firstName} {dupCheck.match.lastName} —{" "}
+                {dupCheck.match.firstName} {dupCheck.match.lastName}:{" "}
                 {dupCheck.match.email ?? dupCheck.match.phone}
               </p>
             </div>

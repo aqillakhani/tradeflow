@@ -57,11 +57,11 @@ async function checkVisible(page: Page, selector: string, label: string): Promis
       pass(label);
       return true;
     } else {
-      fail(`${label} — not visible`);
+      fail(`${label}: not visible`);
       return false;
     }
   } catch {
-    fail(`${label} — not found`);
+    fail(`${label}: not found`);
     return false;
   }
 }
@@ -74,11 +74,11 @@ async function checkText(page: Page, text: string, label: string): Promise<boole
       pass(label);
       return true;
     } else {
-      fail(`${label} — text "${text}" not visible`);
+      fail(`${label}: text "${text}" not visible`);
       return false;
     }
   } catch {
-    fail(`${label} — text "${text}" not found`);
+    fail(`${label}: text "${text}" not found`);
     return false;
   }
 }
@@ -155,7 +155,7 @@ async function signInWithClerk(context: BrowserContext): Promise<boolean> {
       await page.close();
       return true;
     } else {
-      fail(`Sign-in redirect failed — URL: ${page.url()}`);
+      fail(`Sign-in redirect failed (URL: ${page.url()})`);
       await page.close();
       return false;
     }
@@ -186,7 +186,7 @@ async function testDashboard(context: BrowserContext) {
   try {
     await page.waitForTimeout(1500);
     const customerCount = await page.locator("text=Total Customers").locator("..").locator("..").locator(".text-2xl").textContent();
-    if (customerCount && !customerCount.includes("—") && customerCount.trim() !== "") {
+    if (customerCount && !customerCount.includes("–") && customerCount.trim() !== "") {
       pass(`Customer count displays: ${customerCount.trim()}`);
     } else {
       warn("Customer count shows placeholder");
@@ -236,7 +236,7 @@ async function testSidebar(context: BrowserContext) {
       if (page.url().includes(item.href)) {
         pass(`Navigate: ${item.label} → ${item.href}`);
       } else {
-        fail(`Navigate: ${item.label} — expected ${item.href}, got ${page.url()}`);
+        fail(`Navigate: ${item.label}, expected ${item.href}, got ${page.url()}`);
       }
     } catch (e: any) {
       fail(`Navigate: ${item.label}`, e.message);
@@ -295,7 +295,7 @@ async function testCustomers(context: BrowserContext) {
       // Check form fields
       await checkVisible(page, '[role="dialog"] input', "Modal has form inputs");
 
-      // Test validation — try submitting empty
+      // Test validation: try submitting empty
       const submitBtn = page.locator('[role="dialog"] button[type="submit"], [role="dialog"] button:has-text("Create"), [role="dialog"] button:has-text("Save")').first();
       if (await submitBtn.isVisible({ timeout: 2000 })) {
         await submitBtn.click();
@@ -325,7 +325,7 @@ async function testCustomers(context: BrowserContext) {
       if (items > 0) {
         pass(`Customer list shows ${items} item(s)`);
       } else {
-        warn("No customer data visible — may need seed data");
+        warn("No customer data visible; may need seed data");
       }
     }
   } catch {
@@ -771,9 +771,9 @@ async function testMobileResponsive(context: BrowserContext) {
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
     const viewportWidth = await page.evaluate(() => window.innerWidth);
     if (bodyWidth <= viewportWidth + 10) {
-      pass(`${route.label} — no mobile overflow`);
+      pass(`${route.label}: no mobile overflow`);
     } else {
-      warn(`${route.label} — overflow: ${bodyWidth}px > ${viewportWidth}px`);
+      warn(`${route.label} (overflow: ${bodyWidth}px > ${viewportWidth}px)`);
     }
   }
 
@@ -829,11 +829,11 @@ async function testPerformance(context: BrowserContext) {
     const elapsed = Date.now() - start;
 
     if (elapsed < 3000) {
-      pass(`${route.label} — ${elapsed}ms`);
+      pass(`${route.label}: ${elapsed}ms`);
     } else if (elapsed < 5000) {
-      warn(`${route.label} — ${elapsed}ms (slow)`);
+      warn(`${route.label}: ${elapsed}ms (slow)`);
     } else {
-      fail(`${route.label} — ${elapsed}ms (>5s)`);
+      fail(`${route.label}: ${elapsed}ms (>5s)`);
     }
   }
 

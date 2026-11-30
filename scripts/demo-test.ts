@@ -71,11 +71,11 @@ async function testElementVisible(page: Page, selector: string, label: string) {
     if (visible) {
       pass(label);
     } else {
-      fail(`${label} — element not visible: ${selector}`);
+      fail(`${label}: element not visible (${selector})`);
     }
     return visible;
   } catch {
-    fail(`${label} — element not found: ${selector}`);
+    fail(`${label}: element not found (${selector})`);
     return false;
   }
 }
@@ -85,7 +85,7 @@ async function testElementCount(page: Page, selector: string, min: number, label
   if (count >= min) {
     pass(`${label} (found ${count})`);
   } else {
-    fail(`${label} — expected at least ${min}, found ${count}`);
+    fail(`${label}: expected at least ${min}, found ${count}`);
   }
 }
 
@@ -100,9 +100,9 @@ async function testNoConsoleErrors(page: Page, label: string) {
   page.removeAllListeners("console");
 
   if (consoleErrors.length === 0) {
-    pass(`${label} — no console errors`);
+    pass(`${label}: no console errors`);
   } else {
-    warn(`${label} — ${consoleErrors.length} console error(s): ${consoleErrors[0]?.substring(0, 100)}`);
+    warn(`${label}, ${consoleErrors.length} console error(s): ${consoleErrors[0]?.substring(0, 100)}`);
   }
 }
 
@@ -163,7 +163,7 @@ async function testPublicPages(browser: Browser) {
     if (body?.toLowerCase().includes("not found") || body?.toLowerCase().includes("loading")) {
       pass("Estimate page handles invalid token");
     } else {
-      warn("Estimate page with invalid token — check behavior manually");
+      warn("Estimate page with invalid token: check behavior manually");
     }
   } catch (e: any) {
     fail("Estimate public page", e.message);
@@ -177,7 +177,7 @@ async function testPublicPages(browser: Browser) {
     if (body?.toLowerCase().includes("not found") || body?.toLowerCase().includes("loading")) {
       pass("Payment page handles invalid token");
     } else {
-      warn("Payment page with invalid token — check behavior manually");
+      warn("Payment page with invalid token: check behavior manually");
     }
   } catch (e: any) {
     fail("Payment public page", e.message);
@@ -235,7 +235,7 @@ async function testAuthenticatedPages(context: BrowserContext) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
     } else {
-      warn("Add Customer modal — dialog role not found, may use different pattern");
+      warn("Add Customer modal: dialog role not found, may use different pattern");
     }
   } catch {
     warn("Add Customer modal interaction failed");
@@ -369,7 +369,7 @@ async function testFormValidation(context: BrowserContext) {
       if (hasValidation) {
         pass("Customer form validates required fields");
       } else {
-        warn("Customer form validation — no visible error messages");
+        warn("Customer form validation: no visible error messages");
       }
     }
     await page.keyboard.press("Escape");
@@ -484,7 +484,7 @@ async function testNavigationFlows(context: BrowserContext) {
     if (body?.includes("404") || body?.toLowerCase().includes("not found")) {
       pass("404 page renders for unknown routes");
     } else {
-      warn("404 handling — no clear error message");
+      warn("404 handling: no clear error message");
     }
   } catch {
     warn("404 test failed");
@@ -582,7 +582,7 @@ async function testDataPresence(context: BrowserContext) {
     if (rows > 0) {
       pass(`Customers page shows ${rows} data row(s)`);
     } else {
-      warn("Customers page appears empty — seed data may be needed");
+      warn("Customers page appears empty; seed data may be needed");
     }
   } catch {
     warn("Customer data check failed");
@@ -702,7 +702,7 @@ async function testAPIEndpoints(context: BrowserContext) {
       fail(`tRPC API: ${failures.length} failed calls`, failures.map((f) => `${f.status}: ${f.url.split("/api/trpc/")[1]}`).join(", "));
     }
   } else {
-    warn("No tRPC calls captured — reports may not be loading data");
+    warn("No tRPC calls captured; reports may not be loading data");
   }
 
   await page.close();
@@ -800,21 +800,21 @@ async function main() {
 
           // Try using setupClerkTestingToken approach
           try {
-            // Navigate to a protected page — Clerk testing token should handle auth
+            // Navigate to a protected page. Clerk testing token should handle auth
             await loginPage.goto(`${BASE_URL}/dashboard`, { timeout: 15000 });
             await loginPage.waitForTimeout(3000);
 
             if (loginPage.url().includes("/dashboard")) {
               pass("Clerk testing token auth successful");
             } else {
-              warn("Could not authenticate — tests will continue with limited scope");
+              warn("Could not authenticate; tests will continue with limited scope");
             }
           } catch {
             warn("Clerk testing token approach failed");
           }
         }
       } else {
-        warn("Email input not visible — Clerk may be rendering differently");
+        warn("Email input not visible; Clerk may be rendering differently");
       }
     } else {
       warn("Clerk sign-in form not detected");
@@ -832,7 +832,7 @@ async function main() {
   await checkPage.close();
 
   if (isAuthed) {
-    pass("Authentication confirmed — running full test suite");
+    pass("Authentication confirmed; running full test suite");
 
     await testAuthenticatedPages(context);
     await testFormValidation(context);
