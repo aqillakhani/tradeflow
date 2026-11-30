@@ -1,5 +1,5 @@
 /**
- * QuickBooks Online integration layer — currently mocked.
+ * QuickBooks Online integration layer (currently mocked).
  * Replace with official QBO SDK when ready: npm install node-quickbooks
  * Set QUICKBOOKS_CLIENT_ID and QUICKBOOKS_CLIENT_SECRET in env.
  */

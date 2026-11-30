@@ -57,7 +57,7 @@ export const userRouter = createRouter({
         });
       }
 
-      // Create user record — Clerk invitation should be sent separately via Clerk Dashboard or API
+      // Create user record. Clerk invitation should be sent separately via Clerk Dashboard or API
       // For now, create a placeholder user that will be matched on webhook
       const user = await ctx.db.user.create({
         data: {

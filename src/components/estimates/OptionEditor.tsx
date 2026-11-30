@@ -276,7 +276,7 @@ export function OptionEditor({
                       ) : (
                         pricebookItems?.items.map((item) => (
                           <SelectItem key={item.id} value={item.id}>
-                            {item.name} — ${item.unitPrice.toFixed(2)}
+                            {item.name} (${item.unitPrice.toFixed(2)})
                           </SelectItem>
                         ))
                       )}

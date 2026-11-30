@@ -1,5 +1,5 @@
 /**
- * AI service layer — currently mocked.
+ * AI service layer (currently mocked).
  * Replace with OpenAI SDK when ready: npm install openai
  * Set OPENAI_API_KEY in env to enable live.
  */

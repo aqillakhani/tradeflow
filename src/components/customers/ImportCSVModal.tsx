@@ -184,8 +184,8 @@ export function ImportCSVModal({ open, onClose }: ImportCSVModalProps) {
                         <TableCell>
                           {row.firstName} {row.lastName}
                         </TableCell>
-                        <TableCell>{row.email ?? "—"}</TableCell>
-                        <TableCell>{row.phone ?? "—"}</TableCell>
+                        <TableCell>{row.email ?? "–"}</TableCell>
+                        <TableCell>{row.phone ?? "–"}</TableCell>
                         <TableCell>
                           {row.error ? (
                             <Badge variant="destructive">{row.error}</Badge>

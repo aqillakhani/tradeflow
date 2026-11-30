@@ -1,5 +1,5 @@
 /**
- * Google Maps service layer — currently mocked.
+ * Google Maps service layer (currently mocked).
  * Replace with Google Maps API when ready.
  * Set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY in env to enable live.
  */

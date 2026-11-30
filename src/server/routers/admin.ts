@@ -7,7 +7,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "../db";
 import { subDays } from "date-fns";
 
-/** Admin emails from env — comma-separated */
+/** Admin emails from env (comma-separated) */
 function getAdminEmails(): string[] {
   return (process.env.PLATFORM_ADMIN_EMAILS ?? "")
     .split(",")

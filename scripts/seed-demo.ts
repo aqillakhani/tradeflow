@@ -119,7 +119,7 @@ async function main() {
   }
 
   // ═══════════════════════════════════════════════════════
-  // 1. TECHNICIANS — 3 demo techs for dispatch board rows
+  // 1. TECHNICIANS: 3 demo techs for dispatch board rows
   // ═══════════════════════════════════════════════════════
   console.log("Creating demo technicians...");
   const techData = [
@@ -149,7 +149,7 @@ async function main() {
   console.log(`  ✓ ${techs.length} technicians created (${techs.map((t) => t.name).join(", ")})`);
 
   // ═══════════════════════════════════════════════════════
-  // 2. CUSTOMERS — 10 realistic customers
+  // 2. CUSTOMERS: 10 realistic customers
   // ═══════════════════════════════════════════════════════
   console.log("Creating customers...");
   const customers = await Promise.all([
@@ -203,7 +203,7 @@ async function main() {
   console.log(`  ✓ ${priceItems.length} pricebook items created`);
 
   // ═══════════════════════════════════════════════════════
-  // 5. JOBS — 3 categories for video
+  // 5. JOBS: 3 categories for video
   //    A) 8 jobs scheduled TODAY (dispatch board)
   //    B) 4 unassigned jobs (drag-drop queue)
   //    C) 18 historical completed/invoiced jobs (reports data)
@@ -214,14 +214,14 @@ async function main() {
 
   // --- A) TODAY'S DISPATCH BOARD: 8 jobs across 4 techs ---
   const todayJobs = [
-    { cust: 0, tech: 0, type: "SERVICE_CALL" as const, status: "IN_PROGRESS" as const, priority: "NORMAL" as const, desc: "AC not cooling — customer reports warm air from vents", startH: 8, startM: 0, duration: 90, equip: 0 },
+    { cust: 0, tech: 0, type: "SERVICE_CALL" as const, status: "IN_PROGRESS" as const, priority: "NORMAL" as const, desc: "AC not cooling; customer reports warm air from vents", startH: 8, startM: 0, duration: 90, equip: 0 },
     { cust: 3, tech: 0, type: "MAINTENANCE" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "Quarterly maintenance on rooftop units (3 units)", startH: 10, startM: 30, duration: 180, equip: 4 },
-    { cust: 1, tech: 1, type: "SERVICE_CALL" as const, status: "DISPATCHED" as const, priority: "URGENT" as const, desc: "Heat pump making grinding noise — tenant complaint", startH: 7, startM: 30, duration: 120, equip: 2 },
+    { cust: 1, tech: 1, type: "SERVICE_CALL" as const, status: "DISPATCHED" as const, priority: "URGENT" as const, desc: "Heat pump making grinding noise (tenant complaint)", startH: 7, startM: 30, duration: 120, equip: 2 },
     { cust: 5, tech: 1, type: "INSTALLATION" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "New Ecobee smart thermostat install", startH: 11, startM: 0, duration: 60, equip: null },
-    { cust: 7, tech: 1, type: "INSPECTION" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "Annual HVAC inspection — 3 commercial units", startH: 14, startM: 0, duration: 120, equip: 6 },
-    { cust: 2, tech: 2, type: "SERVICE_CALL" as const, status: "EN_ROUTE" as const, priority: "NORMAL" as const, desc: "Furnace won't ignite — no heat reported", startH: 8, startM: 30, duration: 90, equip: null },
-    { cust: 4, tech: 2, type: "MAINTENANCE" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "Spring tune-up — AC check and filter replacement", startH: 13, startM: 0, duration: 60, equip: 5 },
-    { cust: 9, tech: 3, type: "EMERGENCY" as const, status: "DISPATCHED" as const, priority: "EMERGENCY" as const, desc: "Restaurant walk-in cooler down — food safety risk", startH: 9, startM: 0, duration: 120, equip: 7 },
+    { cust: 7, tech: 1, type: "INSPECTION" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "Annual HVAC inspection of 3 commercial units", startH: 14, startM: 0, duration: 120, equip: 6 },
+    { cust: 2, tech: 2, type: "SERVICE_CALL" as const, status: "EN_ROUTE" as const, priority: "NORMAL" as const, desc: "Furnace won't ignite; no heat reported", startH: 8, startM: 30, duration: 90, equip: null },
+    { cust: 4, tech: 2, type: "MAINTENANCE" as const, status: "SCHEDULED" as const, priority: "NORMAL" as const, desc: "Spring tune-up: AC check and filter replacement", startH: 13, startM: 0, duration: 60, equip: 5 },
+    { cust: 9, tech: 3, type: "EMERGENCY" as const, status: "DISPATCHED" as const, priority: "EMERGENCY" as const, desc: "Restaurant walk-in cooler down; food safety risk", startH: 9, startM: 0, duration: 120, equip: 7 },
   ];
 
   for (const j of todayJobs) {
@@ -253,9 +253,9 @@ async function main() {
 
   // --- B) UNASSIGNED QUEUE: 4 jobs for drag-drop demo ---
   const unassigned = [
-    { cust: 6, type: "SERVICE_CALL" as const, priority: "URGENT" as const, desc: "AC compressor making loud clicking — intermittent cooling" },
+    { cust: 6, type: "SERVICE_CALL" as const, priority: "URGENT" as const, desc: "AC compressor making loud clicking; intermittent cooling" },
     { cust: 8, type: "INSTALLATION" as const, priority: "NORMAL" as const, desc: "Whole-home air purifier install (Carrier Infinity)" },
-    { cust: 5, type: "SERVICE_CALL" as const, priority: "NORMAL" as const, desc: "Ductwork condensation — water stains on ceiling" },
+    { cust: 5, type: "SERVICE_CALL" as const, priority: "NORMAL" as const, desc: "Ductwork condensation; water stains on ceiling" },
     { cust: 2, type: "MAINTENANCE" as const, priority: "NORMAL" as const, desc: "Pre-summer AC tune-up and refrigerant check" },
   ];
 
@@ -284,24 +284,24 @@ async function main() {
 
   // --- C) HISTORICAL COMPLETED JOBS: 18 jobs over past 90 days (for reports) ---
   const historicalDescs = [
-    "AC capacitor replacement — restored cooling",
-    "Emergency furnace repair — replaced ignitor",
-    "New 3-ton AC system install — Carrier Comfort series",
-    "Annual maintenance — 2-unit commercial building",
-    "Refrigerant leak repair — found and sealed joint",
+    "AC capacitor replacement, cooling restored",
+    "Emergency furnace repair: replaced ignitor",
+    "New 3-ton AC system install (Carrier Comfort series)",
+    "Annual maintenance for 2-unit commercial building",
+    "Refrigerant leak repair: found and sealed joint",
     "Smart thermostat install and WiFi setup",
-    "Ductwork cleaning — 2400 sq ft home",
-    "Compressor replacement — outdoor unit",
+    "Ductwork cleaning, 2400 sq ft home",
+    "Compressor replacement, outdoor unit",
     "Drain line flush and algae treatment",
-    "Mini-split install — master bedroom addition",
+    "Mini-split install, master bedroom addition",
     "Heat pump defrost board replacement",
     "Air handler blower motor swap",
-    "Emergency: No AC — replaced contactor",
-    "Seasonal tune-up — furnace pre-winter check",
+    "Emergency: No AC, replaced contactor",
+    "Seasonal tune-up: furnace pre-winter check",
     "New system quote and old unit removal",
-    "Warranty repair — evaporator coil replacement",
-    "Thermostat wiring repair — wrong wire gauge",
-    "Full system diagnostic — intermittent short cycling",
+    "Warranty repair: evaporator coil replacement",
+    "Thermostat wiring repair: wrong wire gauge",
+    "Full system diagnostic: intermittent short cycling",
   ];
 
   const historicalPrices = [195, 450, 7500, 598, 375, 249, 349, 2200, 129, 4500, 325, 550, 285, 149, 7500, 0, 125, 299];
@@ -360,7 +360,7 @@ async function main() {
   console.log(`  ✓ 18 historical completed jobs`);
 
   // ═══════════════════════════════════════════════════════
-  // 6. ESTIMATES — 8 total, 2 Good-Better-Best
+  // 6. ESTIMATES: 8 total, 2 Good-Better-Best
   // ═══════════════════════════════════════════════════════
   console.log("Creating estimates...");
   const estConfigs = [
@@ -443,36 +443,36 @@ async function main() {
   console.log(`  ✓ ${estimates.length} estimates (${estConfigs.filter((e) => e.gbb).length} Good-Better-Best)`);
 
   // ═══════════════════════════════════════════════════════
-  // 7. INVOICES + PAYMENTS — with 90-day upward-trending revenue
+  // 7. INVOICES + PAYMENTS: with 90-day upward-trending revenue
   // ═══════════════════════════════════════════════════════
   console.log("Creating invoices and payment history...");
 
   // Revenue data: increasing trend over 90 days
   // Each entry: [daysAgo, amount, status, customerIdx]
   const invoiceData: [number, number, "PAID" | "SENT" | "DRAFT" | "OVERDUE" | "PARTIALLY_PAID", number][] = [
-    // 80-90 days ago — lower revenue period
+    // 80-90 days ago, lower revenue period
     [88, 149, "PAID", 6],
     [85, 299, "PAID", 0],
     [82, 195, "PAID", 5],
-    // 60-80 days ago — growing
+    // 60-80 days ago, growing
     [75, 349, "PAID", 2],
     [72, 598, "PAID", 4],
     [68, 125, "PAID", 6],
     [65, 249, "PAID", 0],
     [62, 450, "PAID", 1],
-    // 40-60 days ago — strong growth
+    // 40-60 days ago, strong growth
     [55, 2200, "PAID", 3],
     [52, 299, "PAID", 5],
     [48, 149, "PAID", 8],
     [45, 7500, "PAID", 7],
     [42, 349, "PAID", 2],
-    // 20-40 days ago — peak month
+    // 20-40 days ago, peak month
     [35, 598, "PAID", 4],
     [32, 4500, "PAID", 9],
     [28, 299, "PAID", 0],
     [25, 2200, "PAID", 3],
     [22, 249, "PAID", 8],
-    // Recent — mix of paid and outstanding
+    // Recent: mix of paid and outstanding
     [15, 375, "PAID", 1],
     [12, 129, "PAID", 6],
     [10, 7500, "PARTIALLY_PAID", 7],
@@ -537,11 +537,11 @@ async function main() {
   console.log(`  ✓ ${invoiceData.length} invoices (${invoiceData.filter(([, , s]) => s === "PAID").length} paid, trending upward)`);
 
   // ═══════════════════════════════════════════════════════
-  // 8. LEADS — 18 leads with realistic kanban distribution
+  // 8. LEADS: 18 leads with realistic kanban distribution
   // ═══════════════════════════════════════════════════════
   console.log("Creating leads...");
   const leadConfigs = [
-    // NEW column (5 leads — largest bucket)
+    // NEW column (5 leads, largest bucket)
     { first: "John", last: "Smith", source: "GOOGLE" as const, status: "NEW" as const, value: 2500, email: "john.smith@gmail.com", phone: "512-555-0301" },
     { first: "Priya", last: "Patel", source: "WEBSITE" as const, status: "NEW" as const, value: 8500, email: "priya.p@outlook.com", phone: "512-555-0302" },
     { first: "Tom", last: "Davis", source: "ANGI" as const, status: "NEW" as const, value: 1200, email: "tom.davis@yahoo.com", phone: "512-555-0303" },
@@ -559,7 +559,7 @@ async function main() {
     // FOLLOW_UP column (2 leads)
     { first: "Omar", last: "Hassan", source: "PHONE" as const, status: "FOLLOW_UP" as const, value: 18000, email: "omar.h@company.com", phone: "512-555-0313" },
     { first: "Sue", last: "Taylor", source: "WALK_IN" as const, status: "FOLLOW_UP" as const, value: 3500, email: "sue.t@gmail.com", phone: "512-555-0314" },
-    // WON column (2 leads — converted)
+    // WON column (2 leads, converted)
     { first: "Frank", last: "Moore", source: "REFERRAL" as const, status: "WON" as const, value: 7500, email: "frank.m@gmail.com", phone: "512-555-0315" },
     { first: "Helen", last: "Baker", source: "GOOGLE" as const, status: "WON" as const, value: 4200, email: "helen.b@yahoo.com", phone: "512-555-0316" },
     // LOST column (2 leads)
@@ -580,14 +580,14 @@ async function main() {
         assignedToId: ownerId,
         estimatedValue: l.value,
         followUpDate: ["CONTACTED", "FOLLOW_UP"].includes(l.status) ? futureDate(7) : null,
-        lostReason: l.status === "LOST" ? "Went with competitor — lower price quote" : null,
+        lostReason: l.status === "LOST" ? "Went with competitor; lower price quote" : null,
       },
     });
   }
   console.log(`  ✓ ${leadConfigs.length} leads (5 NEW, 4 CONTACTED, 3 EST_SENT, 2 FOLLOW_UP, 2 WON, 2 LOST)`);
 
   // ═══════════════════════════════════════════════════════
-  // 9. MAINTENANCE AGREEMENTS — 5 total
+  // 9. MAINTENANCE AGREEMENTS: 5 total
   // ═══════════════════════════════════════════════════════
   console.log("Creating maintenance agreements...");
   const agreementConfigs = [
@@ -640,7 +640,7 @@ async function main() {
   console.log(`  ✓ ${agreementConfigs.length} agreements (${agreementConfigs.filter((a) => a.status === "ACTIVE").length} active)`);
 
   // ═══════════════════════════════════════════════════════
-  // 10. COMMUNICATIONS — 12 realistic messages
+  // 10. COMMUNICATIONS: 12 realistic messages
   // ═══════════════════════════════════════════════════════
   console.log("Creating communications...");
   const comms = [
@@ -649,13 +649,13 @@ async function main() {
     { cust: 3, job: 1, type: "EMAIL" as const, dir: "OUTBOUND" as const, content: "Hi David, your quarterly maintenance for the rooftop units is confirmed for today at 10:30 AM. Our tech will check all 3 units. Please ensure roof access is available.", subject: "Maintenance Appointment Confirmed" },
     { cust: 1, job: 2, type: "PHONE_CALL" as const, dir: "INBOUND" as const, content: "Customer called about grinding noise from heat pump. Reported it started yesterday evening. Dispatched Jake for urgent service call." },
     { cust: 7, job: null, type: "EMAIL" as const, dir: "OUTBOUND" as const, content: "Hi James, your Platinum plan renewal is coming up on June 1st. As a valued customer, we'd like to offer you the same rate of $499/mo. Would you like to continue? Reply to confirm.", subject: "Platinum Plan Renewal Notice" },
-    { cust: 9, job: 7, type: "SMS" as const, dir: "OUTBOUND" as const, content: "URGENT: We've dispatched a technician to your restaurant immediately. Tommy is en route — ETA 15 minutes." },
+    { cust: 9, job: 7, type: "SMS" as const, dir: "OUTBOUND" as const, content: "URGENT: We've dispatched a technician to your restaurant immediately. Tommy is en route, ETA 15 minutes." },
     { cust: 9, job: 7, type: "SMS" as const, dir: "INBOUND" as const, content: "Thank you so much! The walk-in is at 42 degrees and rising. We moved everything to the backup cooler for now." },
     { cust: 5, job: null, type: "EMAIL" as const, dir: "OUTBOUND" as const, content: "Hi Robert, just a reminder: your spring AC tune-up is coming up! We recommend scheduling before the summer heat hits. Book online or call us at 512-555-1000.", subject: "Spring Tune-Up Reminder" },
     { cust: 2, job: null, type: "NOTE" as const, dir: "OUTBOUND" as const, content: "Jennifer mentioned interest in a whole-home air purifier. Follow up after furnace repair is complete." },
     { cust: 4, job: null, type: "SMS" as const, dir: "OUTBOUND" as const, content: "Hi Lisa, your maintenance visit is confirmed for this afternoon at 1 PM. See you soon!" },
     { cust: 8, job: null, type: "EMAIL" as const, dir: "OUTBOUND" as const, content: "Hi Amanda, thanks for your interest in the Carrier Infinity air purifier! I've attached an estimate for the installation. Let me know if you have any questions.", subject: "Your Air Purifier Estimate" },
-    { cust: 6, job: null, type: "PHONE_CALL" as const, dir: "INBOUND" as const, content: "Maria called about AC clicking. Intermittent issue — works fine for an hour then starts clicking. Added to unassigned queue as urgent." },
+    { cust: 6, job: null, type: "PHONE_CALL" as const, dir: "INBOUND" as const, content: "Maria called about AC clicking. Intermittent issue: works fine for an hour then starts clicking. Added to unassigned queue as urgent." },
   ];
 
   for (const c of comms) {
@@ -676,7 +676,7 @@ async function main() {
   console.log(`  ✓ ${comms.length} communications`);
 
   // ═══════════════════════════════════════════════════════
-  // 11. MESSAGE TEMPLATES — 4 templates
+  // 11. MESSAGE TEMPLATES: 4 templates
   // ═══════════════════════════════════════════════════════
   console.log("Creating message templates...");
   await Promise.all([
@@ -690,7 +690,7 @@ async function main() {
       data: {
         tenantId, name: "Estimate Follow-Up", type: "EMAIL",
         subject: "Your Estimate from {{company_name}}",
-        body: "Hi {{customer_name}},\n\nThank you for the opportunity to quote your project. Your estimate is ready for review — click the link below to view and approve.\n\nIf you have any questions, we're happy to help!\n\nBest regards,\n{{company_name}}",
+        body: "Hi {{customer_name}},\n\nThank you for the opportunity to quote your project. Your estimate is ready for review. Click the link below to view and approve.\n\nIf you have any questions, we're happy to help!\n\nBest regards,\n{{company_name}}",
       },
     }),
     db.messageTemplate.create({
@@ -709,7 +709,7 @@ async function main() {
   console.log(`  ✓ 4 message templates`);
 
   // ═══════════════════════════════════════════════════════
-  // 12. WORKFLOWS — 3 automated workflows
+  // 12. WORKFLOWS: 3 automated workflows
   // ═══════════════════════════════════════════════════════
   console.log("Creating workflows...");
   await Promise.all([
@@ -718,7 +718,7 @@ async function main() {
         tenantId, name: "Job Completion Follow-Up", trigger: "JOB_COMPLETED", isActive: true,
         steps: [
           { delayDays: 0, action: "SEND_SMS", note: "Thank you for choosing us! How was your service today?" },
-          { delayDays: 1, action: "SEND_EMAIL", note: "We'd love your feedback — please leave us a review!" },
+          { delayDays: 1, action: "SEND_EMAIL", note: "We'd love your feedback. Please leave us a review!" },
           { delayDays: 7, action: "SEND_EMAIL", note: "Check-in: Is everything still working well after our visit?" },
         ],
       },
@@ -729,7 +729,7 @@ async function main() {
         steps: [
           { delayDays: 0, action: "SEND_EMAIL", note: "Friendly reminder: Invoice #{{invoice_number}} is due" },
           { delayDays: 3, action: "SEND_SMS", note: "Reminder: Invoice #{{invoice_number}} is now overdue. Pay online: {{link}}" },
-          { delayDays: 7, action: "SEND_EMAIL", note: "Final notice: Invoice #{{invoice_number}} — please contact us" },
+          { delayDays: 7, action: "SEND_EMAIL", note: "Final notice: Invoice #{{invoice_number}}. Please contact us" },
         ],
       },
     }),

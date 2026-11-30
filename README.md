@@ -1,20 +1,20 @@
 # TradeFlow
 
-A modern field-service CRM for HVAC and trades businesses — manage jobs, dispatch, customers, estimates, invoices, leads, service agreements, and communications in one place.
+A field-service CRM for HVAC and trades shops. Manage jobs, dispatch, customers, estimates, invoices, leads, service agreements and communications in one place.
 
 Built with **Next.js** (App Router), **tRPC**, **Prisma**, and **Clerk**.
 
 ## Features
 
-- **Jobs & Dispatch** — schedule jobs, drag-and-drop dispatch board, technician assignment
-- **Customers** — customer records, sites, contacts, and service history
-- **Estimates & Invoices** — build estimates, convert to invoices, PDF generation, payments
-- **Price Book** — reusable services, materials, and bundles
-- **Leads** — intake and pipeline tracking
-- **Service Agreements** — recurring maintenance plans
-- **Communications** — email/SMS log, templates, and per-customer timeline
-- **Reports** — revenue, jobs, and operational dashboards
-- **Admin** — users, roles, and platform settings
+- **Jobs & Dispatch**: schedule jobs, drag-and-drop dispatch board, technician assignment
+- **Customers**: customer records, sites, contacts, and service history
+- **Estimates & Invoices**: build estimates, convert to invoices, PDF generation, payments
+- **Price Book**: reusable services, materials, and bundles
+- **Leads**: intake and pipeline tracking
+- **Service Agreements**: recurring maintenance plans
+- **Communications**: email/SMS log, templates, and per-customer timeline
+- **Reports**: revenue, jobs, and operational dashboards
+- **Admin**: users, roles, and platform settings
 - Responsive, mobile-friendly UI
 
 ## Tech Stack
@@ -70,11 +70,11 @@ End-to-end tests run with Playwright:
 npx playwright test
 ```
 
-Test auth uses a Clerk sign-in token — set `CLERK_SECRET_KEY` and `E2E_CLERK_USER_ID` in `.env.local` (see [.env.example](.env.example)).
+Test auth uses a Clerk sign-in token: set `CLERK_SECRET_KEY` and `E2E_CLERK_USER_ID` in `.env.local` (see [.env.example](.env.example)).
 
 ## Environment Variables
 
-See [.env.example](.env.example) for the full list. **Never commit real secrets** — `.env` and `.env.local` are gitignored.
+See [.env.example](.env.example) for the full list. **Never commit real secrets.** `.env` and `.env.local` are gitignored.
 
 ## License
 

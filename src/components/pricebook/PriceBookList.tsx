@@ -120,7 +120,7 @@ export function PriceBookList({
                       ((item.unitPrice - item.unitCost) / item.unitPrice) *
                       100
                     ).toFixed(0) + "%"
-                  : "—";
+                  : "–";
 
               return (
                 <TableRow key={item.id}>

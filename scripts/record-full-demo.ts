@@ -1,5 +1,5 @@
 /**
- * Records a full feature demo of TradeFlow — every page with real interactions.
+ * Records a full feature demo of TradeFlow: every page with real interactions.
  * Outputs raw footage, then FFmpeg combines with voiceover.
  *
  * Usage:

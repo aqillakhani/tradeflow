@@ -1,6 +1,6 @@
 /**
  * Records a real 90-second promo video of TradeFlow in action.
- * Captures actual browser interactions — cursor, clicks, drag-drop, scrolling.
+ * Captures actual browser interactions: cursor, clicks, drag-drop, scrolling.
  * Outputs raw footage, then FFmpeg combines with voiceover.
  *
  * Usage:
@@ -277,7 +277,7 @@ async function main() {
   await sceneCustomers(page);
   await sceneMobile(page);
 
-  // Final shot — back to dashboard
+  // Final shot: back to dashboard
   console.log("  Final dashboard shot...");
   await navigateSmooth(page, "/dashboard", 3000);
 

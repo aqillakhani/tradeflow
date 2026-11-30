@@ -306,7 +306,7 @@ export default function InvoiceDetailPage() {
                               payment.paymentMethod}
                           </TableCell>
                           <TableCell className="text-gray-600">
-                            {payment.notes || "—"}
+                            {payment.notes || "–"}
                           </TableCell>
                         </TableRow>
                       ))}

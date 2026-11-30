@@ -7,7 +7,7 @@ async function ensureAuth(page: Page) {
   // Check if we got redirected to sign-in
   if (page.url().includes("/sign-in")) {
     const secretKey = process.env.CLERK_SECRET_KEY;
-    if (!secretKey) throw new Error("CLERK_SECRET_KEY not set — cannot re-auth");
+    if (!secretKey) throw new Error("CLERK_SECRET_KEY not set: cannot re-auth");
 
     const response = await fetch("https://api.clerk.com/v1/sign_in_tokens", {
       method: "POST",
@@ -61,7 +61,7 @@ export async function selectOption(page: Page, triggerSelector: string, optionTe
 /** Fill a customer search autocomplete and pick the first match */
 export async function searchAndSelectCustomer(page: Page, searchText: string) {
   const input = page.locator('input[placeholder*="Search customers"]');
-  // Search by first name only — the API searches firstName/lastName separately via `contains`
+  // Search by first name only; the API searches firstName/lastName separately via `contains`
   const searchTerm = searchText.split(" ")[0];
   await input.clear();
   await input.fill(searchTerm);

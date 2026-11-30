@@ -82,7 +82,7 @@ export function JobTimeEntries({
   const activeEntry = timeEntries.find((entry) => !entry.clockOut);
 
   const formatDuration = (durationMin: number | null) => {
-    if (!durationMin) return "—";
+    if (!durationMin) return "–";
     const hours = Math.floor(durationMin / 60);
     const minutes = durationMin % 60;
     if (hours > 0) {
@@ -151,7 +151,7 @@ export function JobTimeEntries({
                     <TableCell>
                       {entry.clockOut
                         ? format(entry.clockOut instanceof Date ? entry.clockOut : new Date(entry.clockOut), "h:mm a")
-                        : "—"}
+                        : "–"}
                     </TableCell>
                     <TableCell className="text-right font-medium">
                       {formatDuration(duration)}

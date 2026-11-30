@@ -73,10 +73,10 @@ export function CustomerList({
                   {customer.firstName} {customer.lastName}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  {customer.email ?? "—"}
+                  {customer.email ?? "–"}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  {customer.phone ?? "—"}
+                  {customer.phone ?? "–"}
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   <Badge variant="outline">
