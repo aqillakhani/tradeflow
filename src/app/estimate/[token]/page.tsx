@@ -50,7 +50,7 @@ export default function EstimatePage() {
           <CardHeader>
             <CardTitle>Estimate Not Found</CardTitle>
             <CardDescription>
-              The estimate you're looking for doesn't exist or the link is invalid.
+              The estimate you&apos;re looking for doesn&apos;t exist or the link is invalid.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -82,7 +82,7 @@ export default function EstimatePage() {
             <CardContent className="space-y-4">
               <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                 <p className="text-sm text-gray-600">
-                  We've received your acceptance and will be in touch shortly to schedule the work.
+                  We&apos;ve received your acceptance and will be in touch shortly to schedule the work.
                 </p>
               </div>
               {estimate.signedAt && (
@@ -108,11 +108,36 @@ export default function EstimatePage() {
                 <div>
                   <CardTitle className="text-2xl">Estimate Declined</CardTitle>
                   <CardDescription className="mt-2">
-                    You've declined this estimate.
+                    You&apos;ve declined this estimate.
                   </CardDescription>
                 </div>
                 <Badge variant="secondary">
                   {ESTIMATE_STATUS_LABELS.DECLINED}
+                </Badge>
+              </div>
+            </CardHeader>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // Show status card if the estimate can no longer be answered
+  if (estimate.isExpired) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-2xl">Estimate Expired</CardTitle>
+                  <CardDescription className="mt-2">
+                    This estimate is no longer valid. Please ask {estimate.tenant.name} for an updated estimate.
+                  </CardDescription>
+                </div>
+                <Badge variant="secondary">
+                  {ESTIMATE_STATUS_LABELS.EXPIRED}
                 </Badge>
               </div>
             </CardHeader>
@@ -127,6 +152,10 @@ export default function EstimatePage() {
   const handleAccept = async () => {
     if (isGBB && !selectedOptionId) {
       toast.error("Please select an option");
+      return;
+    }
+    if (!signatureUrl) {
+      toast.error("Please sign to accept this estimate");
       return;
     }
 

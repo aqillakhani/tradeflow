@@ -94,7 +94,7 @@ export default function InvoiceDetailPage() {
   }
 
   const handleCopyPaymentLink = () => {
-    const paymentLink = `${window.location.origin}/pay/${invoiceId}`;
+    const paymentLink = `${window.location.origin}/pay/${invoice.token}`;
     navigator.clipboard.writeText(paymentLink);
     setCopiedPaymentLink(true);
     setTimeout(() => setCopiedPaymentLink(false), 2000);
@@ -399,20 +399,20 @@ export default function InvoiceDetailPage() {
             </CardContent>
           </Card>
 
-          {invoice.status !== "VOID" && (
+          {invoice.status !== "VOID" && invoice.status !== "DRAFT" && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Payment Link</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm text-gray-600">
-                  Share this link with your customer to accept payments online.
+                  Share this link so your customer can view this invoice.
                 </p>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     readOnly
-                    value={`${window.location.origin}/pay/${invoiceId}`}
+                    value={`${window.location.origin}/pay/${invoice.token}`}
                     className="flex-1 px-2 py-1 text-xs border rounded bg-gray-50 font-mono"
                   />
                   <Button

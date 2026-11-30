@@ -49,7 +49,7 @@ export default function PaymentPage() {
           <CardHeader>
             <CardTitle>Invoice Not Found</CardTitle>
             <CardDescription>
-              The invoice you're looking for doesn't exist or the link is invalid.
+              The invoice you&apos;re looking for doesn&apos;t exist or the link is invalid.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -297,76 +297,96 @@ export default function PaymentPage() {
             </Card>
 
             {/* Payment Form */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Payment Method</CardTitle>
-                <CardDescription className="text-xs">
-                  Mock credit card (for demo)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <label htmlFor="card" className="block text-sm font-medium text-gray-700 mb-1">
-                    Card Number
-                  </label>
-                  <Input
-                    id="card"
-                    type="text"
-                    placeholder="4242 4242 4242 4242"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    disabled
-                    className="bg-gray-100"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
+            {invoice.status === "VOID" ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Invoice Voided</CardTitle>
+                  <CardDescription className="text-xs">
+                    This invoice has been voided. No payment is due.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ) : !invoice.onlinePaymentsAvailable ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Online Payment</CardTitle>
+                  <CardDescription className="text-xs">
+                    Online payment is not available yet. Please contact {invoice.tenant.name} to pay this invoice.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Payment Method</CardTitle>
+                  <CardDescription className="text-xs">
+                    Mock credit card (for demo)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <div>
-                    <label htmlFor="expiry" className="block text-sm font-medium text-gray-700 mb-1">
-                      Expiry
+                    <label htmlFor="card" className="block text-sm font-medium text-gray-700 mb-1">
+                      Card Number
                     </label>
                     <Input
-                      id="expiry"
+                      id="card"
                       type="text"
-                      placeholder="MM/YY"
-                      value={expiry}
-                      onChange={(e) => setExpiry(e.target.value)}
+                      placeholder="4242 4242 4242 4242"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
                       disabled
                       className="bg-gray-100"
                     />
                   </div>
-                  <div>
-                    <label htmlFor="cvc" className="block text-sm font-medium text-gray-700 mb-1">
-                      CVC
-                    </label>
-                    <Input
-                      id="cvc"
-                      type="text"
-                      placeholder="123"
-                      value={cvc}
-                      onChange={(e) => setCvc(e.target.value)}
-                      disabled
-                      className="bg-gray-100"
-                    />
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="expiry" className="block text-sm font-medium text-gray-700 mb-1">
+                        Expiry
+                      </label>
+                      <Input
+                        id="expiry"
+                        type="text"
+                        placeholder="MM/YY"
+                        value={expiry}
+                        onChange={(e) => setExpiry(e.target.value)}
+                        disabled
+                        className="bg-gray-100"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="cvc" className="block text-sm font-medium text-gray-700 mb-1">
+                        CVC
+                      </label>
+                      <Input
+                        id="cvc"
+                        type="text"
+                        placeholder="123"
+                        value={cvc}
+                        onChange={(e) => setCvc(e.target.value)}
+                        disabled
+                        className="bg-gray-100"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <Button
-                  onClick={handlePayment}
-                  disabled={isProcessing}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2"
-                  size="lg"
-                >
-                  {isProcessing
-                    ? "Processing..."
-                    : `Pay $${amountDueFormatted}`}
-                </Button>
+                  <Button
+                    onClick={handlePayment}
+                    disabled={isProcessing}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2"
+                    size="lg"
+                  >
+                    {isProcessing
+                      ? "Processing..."
+                      : `Pay $${amountDueFormatted}`}
+                  </Button>
 
-                <p className="text-xs text-gray-500 text-center">
-                  This is a mock payment. No actual charges will be made.
-                </p>
-              </CardContent>
-            </Card>
+                  <p className="text-xs text-gray-500 text-center">
+                    This is a mock payment. No actual charges will be made.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </div>

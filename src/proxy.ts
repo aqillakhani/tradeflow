@@ -1,11 +1,24 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
+// tRPC procedures behind the public estimate and payment pages. Each one finds its
+// record by an unguessable token and validates state itself. Everything else under
+// /api/trpc stays behind auth. A batch (/api/trpc/a,b) is public only if every
+// procedure in it is on this list.
+const TOKEN_PROCEDURE =
+  "(?:estimate\\.(?:getByToken|acceptByToken|declineByToken)|invoice\\.(?:getByToken|processPaymentByToken))";
+const publicTokenProcedures = new RegExp(
+  `^/api/trpc/${TOKEN_PROCEDURE}(?:,${TOKEN_PROCEDURE})*$`
+);
+
 const isPublicRoute = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/webhooks(.*)",
+  "/estimate/(.*)",
+  "/pay/(.*)",
+  publicTokenProcedures,
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
