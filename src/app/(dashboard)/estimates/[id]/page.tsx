@@ -30,6 +30,8 @@ import {
   Download,
   Send,
   ArrowRight,
+  Copy,
+  Check,
 } from "lucide-react";
 import { format } from "date-fns";
 import { OptionEditor } from "@/components/estimates/OptionEditor";
@@ -42,6 +44,7 @@ export default function EstimateDetailPage() {
   const [notesValue, setNotesValue] = useState("");
   const [discountType, setDiscountType] = useState<"PERCENT" | "FIXED">("PERCENT");
   const [discountAmount, setDiscountAmount] = useState("");
+  const [copiedCustomerLink, setCopiedCustomerLink] = useState(false);
 
   const { data: currentUser } = api.user.getCurrent.useQuery();
   const { data: estimate, isLoading, refetch } = api.estimate.getById.useQuery({
@@ -96,6 +99,13 @@ export default function EstimateDetailPage() {
       </div>
     );
   }
+
+  const handleCopyCustomerLink = () => {
+    const customerLink = `${window.location.origin}/estimate/${estimate.token}`;
+    navigator.clipboard.writeText(customerLink);
+    setCopiedCustomerLink(true);
+    setTimeout(() => setCopiedCustomerLink(false), 2000);
+  };
 
   function handleNotesBlur() {
     if (estimate && notesValue !== (estimate.notes || "")) {
@@ -273,6 +283,31 @@ export default function EstimateDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Customer Link */}
+      {estimate.status !== "DRAFT" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Customer Link</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-gray-600">
+              Share this link so your customer can review, accept, or decline this estimate.
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                readOnly
+                value={`${window.location.origin}/estimate/${estimate.token}`}
+                className="flex-1 px-2 py-1 text-xs border rounded bg-gray-50 font-mono"
+              />
+              <Button size="icon" variant="outline" onClick={handleCopyCustomerLink}>
+                {copiedCustomerLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Options Section */}
       {estimate.isGoodBetterBest ? (

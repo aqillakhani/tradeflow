@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import { addDays } from "date-fns";
+import type { InvoiceStatus } from "@prisma/client";
 import {
   createRouter,
   publicProcedure,
@@ -9,6 +10,17 @@ import {
   managerProcedure,
   ownerProcedure,
 } from "../trpc";
+
+/** Statuses in which a customer can pay through the public payment link. */
+const PAYABLE_INVOICE_STATUSES: InvoiceStatus[] = ["SENT", "VIEWED", "PARTIALLY_PAID", "OVERDUE"];
+
+/**
+ * Online card payment is not connected to Stripe yet, so processPaymentByToken only records
+ * a mock payment. It stays off unless a developer sets ENABLE_MOCK_ONLINE_PAYMENTS=true
+ * outside production.
+ */
+const MOCK_ONLINE_PAYMENTS_ENABLED =
+  process.env.NODE_ENV !== "production" && process.env.ENABLE_MOCK_ONLINE_PAYMENTS === "true";
 
 export const invoiceRouter = createRouter({
   list: protectedProcedure
@@ -68,24 +80,38 @@ export const invoiceRouter = createRouter({
   getByToken: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ ctx, input }) => {
-      const invoice = await ctx.db.invoice.findUnique({
-        where: { token: input.token },
-        include: {
-          tenant: { select: { id: true, name: true, address: true, phone: true, email: true, logo: true } },
-          customer: { select: { id: true, firstName: true, lastName: true } },
-          lineItems: { orderBy: { createdAt: "asc" } },
-          payments: { orderBy: { processedAt: "desc" } },
+      // Select only what the customer page renders. Internal fields such as
+      // line item unitCost, payment references and tenant ids stay on the server.
+      // Drafts are internal until sent, so they are not found through the token.
+      const invoice = await ctx.db.invoice.findFirst({
+        where: { token: input.token, status: { not: "DRAFT" } },
+        select: {
+          status: true,
+          invoiceNumber: true,
+          dueDate: true,
+          paidAt: true,
+          subtotal: true,
+          tax: true,
+          total: true,
+          amountPaid: true,
+          amountDue: true,
+          tenant: { select: { name: true, address: true, phone: true, email: true, logo: true } },
+          customer: { select: { firstName: true, lastName: true } },
+          lineItems: {
+            select: { id: true, description: true, quantity: true, unitPrice: true, taxRate: true },
+            orderBy: { createdAt: "asc" },
+          },
         },
       });
       if (!invoice) throw new TRPCError({ code: "NOT_FOUND" });
 
       if (invoice.status === "SENT") {
-        await ctx.db.invoice.update({
-          where: { id: invoice.id },
+        await ctx.db.invoice.updateMany({
+          where: { token: input.token, status: "SENT" },
           data: { status: "VIEWED", viewedAt: new Date() },
         });
       }
-      return invoice;
+      return { ...invoice, onlinePaymentsAvailable: MOCK_ONLINE_PAYMENTS_ENABLED };
     }),
 
   create: managerProcedure
@@ -321,32 +347,50 @@ export const invoiceRouter = createRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const invoice = await ctx.db.invoice.findUnique({ where: { token: input.token } });
+      if (!MOCK_ONLINE_PAYMENTS_ENABLED) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Online payment is not available yet" });
+      }
+      const invoice = await ctx.db.invoice.findUnique({
+        where: { token: input.token },
+        select: { id: true, status: true, total: true, amountPaid: true, amountDue: true },
+      });
       if (!invoice) throw new TRPCError({ code: "NOT_FOUND" });
       if (invoice.status === "PAID") throw new TRPCError({ code: "BAD_REQUEST", message: "Invoice already paid" });
-
-      // Mock Stripe payment
-      const payment = await ctx.db.payment.create({
-        data: {
-          invoiceId: invoice.id,
-          amount: input.amount,
-          paymentMethod: "CARD",
-          stripePaymentId: `pi_mock_${Date.now()}`,
-        },
-      });
+      if (!PAYABLE_INVOICE_STATUSES.includes(invoice.status)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Invoice cannot be paid in its current state" });
+      }
+      // Compare in cents so float rounding cannot reject a payment of the exact amount due
+      if (Math.round(input.amount * 100) > Math.round(invoice.amountDue * 100)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Payment is more than the amount due" });
+      }
 
       const newAmountPaid = invoice.amountPaid + input.amount;
       const newAmountDue = Math.max(0, invoice.total - newAmountPaid);
       const newStatus = newAmountDue <= 0 ? "PAID" : "PARTIALLY_PAID";
 
-      await ctx.db.invoice.update({
-        where: { id: invoice.id },
-        data: {
-          amountPaid: newAmountPaid,
-          amountDue: newAmountDue,
-          status: newStatus,
-          paidAt: newStatus === "PAID" ? new Date() : undefined,
-        },
+      // Mock Stripe payment. The invoice update only applies if amountPaid is still the
+      // value validated above, so two concurrent payments cannot both apply.
+      const payment = await ctx.db.$transaction(async (tx) => {
+        const { count } = await tx.invoice.updateMany({
+          where: { id: invoice.id, amountPaid: invoice.amountPaid, status: { in: PAYABLE_INVOICE_STATUSES } },
+          data: {
+            amountPaid: newAmountPaid,
+            amountDue: newAmountDue,
+            status: newStatus,
+            paidAt: newStatus === "PAID" ? new Date() : undefined,
+          },
+        });
+        if (count === 0) {
+          throw new TRPCError({ code: "CONFLICT", message: "This invoice was just updated. Reload the page and try again." });
+        }
+        return tx.payment.create({
+          data: {
+            invoiceId: invoice.id,
+            amount: input.amount,
+            paymentMethod: "CARD",
+            stripePaymentId: `pi_mock_${Date.now()}`,
+          },
+        });
       });
 
       return { success: true, paymentId: payment.id };

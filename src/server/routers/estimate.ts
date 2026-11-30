@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { nanoid } from "nanoid";
 import { addDays } from "date-fns";
+import type { EstimateStatus } from "@prisma/client";
 import {
   createRouter,
   publicProcedure,
@@ -9,6 +10,27 @@ import {
   managerProcedure,
   ownerProcedure,
 } from "../trpc";
+
+/** Statuses in which the customer can still accept or decline. */
+const RESPONDABLE_STATUSES: EstimateStatus[] = ["SENT", "VIEWED"];
+
+const ESTIMATE_EXPIRED_MESSAGE = "This estimate has expired. Please ask for an updated estimate.";
+
+/** An estimate is expired once its status says so or its valid-until date has passed. */
+function isEstimateExpired(estimate: { status: EstimateStatus; validUntil: Date | null }): boolean {
+  return estimate.status === "EXPIRED" || (estimate.validUntil !== null && estimate.validUntil.getTime() < Date.now());
+}
+
+const SIGNATURE_MAX_LENGTH = 200_000;
+const PNG_DATA_URL = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
+
+/** Canvas signatures arrive as PNG data URLs. An empty string means no signature was drawn. */
+const signatureUrlSchema = z
+  .string()
+  .max(SIGNATURE_MAX_LENGTH)
+  .refine((value) => value === "" || PNG_DATA_URL.test(value), {
+    message: "Signature must be a PNG image",
+  });
 
 export const estimateRouter = createRouter({
   list: protectedProcedure
@@ -69,13 +91,35 @@ export const estimateRouter = createRouter({
   getByToken: publicProcedure
     .input(z.object({ token: z.string() }))
     .query(async ({ ctx, input }) => {
-      const estimate = await ctx.db.estimate.findUnique({
-        where: { token: input.token },
-        include: {
-          tenant: { select: { id: true, name: true, address: true, phone: true, email: true, logo: true } },
-          customer: { select: { id: true, firstName: true, lastName: true } },
+      // Select only what the customer page renders. Internal fields such as
+      // line item unitCost, tenant and user ids stay on the server.
+      // Drafts are internal until sent, so they are not found through the token.
+      const estimate = await ctx.db.estimate.findFirst({
+        where: { token: input.token, status: { not: "DRAFT" } },
+        select: {
+          status: true,
+          estimateNumber: true,
+          isGoodBetterBest: true,
+          notes: true,
+          createdAt: true,
+          validUntil: true,
+          signedAt: true,
+          tenant: { select: { name: true, address: true, phone: true, email: true, logo: true } },
+          customer: { select: { firstName: true, lastName: true } },
           options: {
-            include: { lineItems: { orderBy: { createdAt: "asc" } } },
+            select: {
+              id: true,
+              tier: true,
+              name: true,
+              description: true,
+              subtotal: true,
+              tax: true,
+              total: true,
+              lineItems: {
+                select: { id: true, description: true, quantity: true, unitPrice: true, taxRate: true },
+                orderBy: { createdAt: "asc" },
+              },
+            },
             orderBy: { createdAt: "asc" },
           },
         },
@@ -84,12 +128,12 @@ export const estimateRouter = createRouter({
 
       // Mark as viewed
       if (estimate.status === "SENT") {
-        await ctx.db.estimate.update({
-          where: { id: estimate.id },
+        await ctx.db.estimate.updateMany({
+          where: { token: input.token, status: "SENT" },
           data: { status: "VIEWED", viewedAt: new Date() },
         });
       }
-      return estimate;
+      return { ...estimate, isExpired: isEstimateExpired(estimate) };
     }),
 
   create: managerProcedure
@@ -275,35 +319,66 @@ export const estimateRouter = createRouter({
       z.object({
         token: z.string(),
         selectedOptionId: z.string().optional(),
-        signatureUrl: z.string().optional(),
+        signatureUrl: signatureUrlSchema.optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const estimate = await ctx.db.estimate.findUnique({ where: { token: input.token } });
+      const estimate = await ctx.db.estimate.findUnique({
+        where: { token: input.token },
+        select: { status: true, validUntil: true, isGoodBetterBest: true, options: { select: { id: true } } },
+      });
       if (!estimate) throw new TRPCError({ code: "NOT_FOUND" });
-      if (estimate.status !== "SENT" && estimate.status !== "VIEWED") {
+      if (isEstimateExpired(estimate)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: ESTIMATE_EXPIRED_MESSAGE });
+      }
+      if (!RESPONDABLE_STATUSES.includes(estimate.status)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Estimate cannot be accepted in its current state" });
       }
-      return ctx.db.estimate.update({
-        where: { id: estimate.id },
+      if (!input.signatureUrl) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Please sign the estimate to accept it" });
+      }
+      if (input.selectedOptionId && !estimate.options.some((option) => option.id === input.selectedOptionId)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Selected option does not belong to this estimate" });
+      }
+      const isGoodBetterBest = estimate.isGoodBetterBest && estimate.options.length === 3;
+      if (isGoodBetterBest && !input.selectedOptionId) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Please select an option" });
+      }
+
+      const { count } = await ctx.db.estimate.updateMany({
+        where: { token: input.token, status: { in: RESPONDABLE_STATUSES } },
         data: {
           status: "ACCEPTED",
           selectedOptionId: input.selectedOptionId,
           signatureUrl: input.signatureUrl,
-          signedAt: input.signatureUrl ? new Date() : undefined,
+          signedAt: new Date(),
         },
       });
+      if (count === 0) throw new TRPCError({ code: "CONFLICT", message: "This estimate was already answered" });
+      return { success: true };
     }),
 
   declineByToken: publicProcedure
     .input(z.object({ token: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      const estimate = await ctx.db.estimate.findUnique({ where: { token: input.token } });
+      const estimate = await ctx.db.estimate.findUnique({
+        where: { token: input.token },
+        select: { status: true, validUntil: true },
+      });
       if (!estimate) throw new TRPCError({ code: "NOT_FOUND" });
-      return ctx.db.estimate.update({
-        where: { id: estimate.id },
+      if (isEstimateExpired(estimate)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: ESTIMATE_EXPIRED_MESSAGE });
+      }
+      if (!RESPONDABLE_STATUSES.includes(estimate.status)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Estimate cannot be declined in its current state" });
+      }
+
+      const { count } = await ctx.db.estimate.updateMany({
+        where: { token: input.token, status: { in: RESPONDABLE_STATUSES } },
         data: { status: "DECLINED" },
       });
+      if (count === 0) throw new TRPCError({ code: "CONFLICT", message: "This estimate was already answered" });
+      return { success: true };
     }),
 
   convertToInvoice: managerProcedure
